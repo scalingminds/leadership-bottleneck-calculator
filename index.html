@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leadership Bottleneck Calculator — Scaling Minds</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root {
+  --green:#1B4332;--green-mid:#2D6A4F;--green-muted:#40916C;
+  --gold:#B8860B;--gold-light:#D4A017;
+  --cream:#D4C5A9;--cream-light:#F0EBE0;--cream-pale:#FAF7F2;
+  --white:#FFFFFF;--text:#1a1a1a;--text-muted:#6b6b6b;--border:#e0d8c8;
+  --shadow:0 2px 12px rgba(27,67,50,0.08);--shadow-lg:0 8px 32px rgba(27,67,50,0.14);
+  --red:#c0392b;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--cream-pale);color:var(--text);min-height:100vh;}
+
+/* HEADER */
+.header{background:var(--green);padding:16px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;border-bottom:3px solid var(--gold);}
+.hdr-left{display:flex;align-items:center;gap:14px;}
+.hdr-logo{height:36px;}
+.hdr-divider{width:1px;height:28px;background:rgba(212,197,169,0.3);}
+.hdr-title{font-size:0.88rem;font-weight:600;color:var(--cream-light);letter-spacing:0.01em;}
+
+/* PROGRESS */
+.progress-wrap{background:var(--white);border-bottom:1px solid var(--border);padding:0 32px;}
+.progress-steps{display:flex;max-width:680px;margin:0 auto;}
+.step-tab{flex:1;padding:13px 0 11px;display:flex;align-items:center;gap:8px;border-bottom:3px solid transparent;justify-content:center;transition:all 0.25s;}
+.step-tab.active{border-bottom-color:var(--green);}
+.step-tab.done{border-bottom-color:var(--gold);}
+.step-num{width:22px;height:22px;border-radius:50%;background:var(--cream-light);color:var(--text-muted);font-size:0.68rem;font-weight:700;display:flex;align-items:center;justify-content:center;transition:all 0.25s;flex-shrink:0;}
+.step-tab.active .step-num{background:var(--green);color:var(--white);}
+.step-tab.done .step-num{background:var(--gold);color:var(--white);}
+.step-lbl{font-size:0.72rem;font-weight:600;color:var(--text-muted);transition:color 0.25s;}
+.step-tab.active .step-lbl{color:var(--green);}
+.step-tab.done .step-lbl{color:var(--gold);}
+
+/* MAIN */
+.main{max-width:680px;margin:0 auto;padding:36px 24px 80px;}
+.section{display:none;}.section.active{display:block;}
+
+/* INTRO */
+.intro-card{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:44px 36px;text-align:center;box-shadow:var(--shadow);}
+.intro-icon{width:60px;height:60px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;}
+.intro-icon svg{width:28px;height:28px;}
+.intro-title{font-size:1.6rem;font-weight:800;color:var(--green);margin-bottom:10px;line-height:1.3;}
+.intro-sub{font-size:0.9rem;color:var(--text-muted);line-height:1.7;max-width:500px;margin:0 auto 28px;}
+.intro-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px;}
+.intro-stat{background:var(--cream-pale);border-radius:10px;padding:14px 10px;}
+.intro-stat-num{font-size:1.3rem;font-weight:800;color:var(--green);}
+.intro-stat-lbl{font-size:0.68rem;color:var(--text-muted);margin-top:3px;line-height:1.4;}
+
+/* CARDS */
+.card{background:var(--white);border:1.5px solid var(--border);border-radius:12px;padding:24px 28px;margin-bottom:14px;box-shadow:var(--shadow);}
+.card:hover{border-color:var(--cream);}
+
+/* CONTEXT INPUTS */
+.field-group{margin-bottom:20px;}
+.field-label{display:block;font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:8px;}
+.field-select{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:8px;font-family:'Inter',sans-serif;font-size:0.88rem;color:var(--text);background:var(--cream-pale);outline:none;transition:border-color 0.15s;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%236b6b6b' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;}
+.field-select:focus{border-color:var(--green-muted);background-color:var(--white);}
+.slider-wrap{display:flex;align-items:center;gap:14px;}
+.slider{flex:1;-webkit-appearance:none;height:5px;background:var(--cream);border-radius:3px;outline:none;}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;background:var(--green);border-radius:50%;cursor:pointer;border:3px solid var(--white);box-shadow:0 2px 6px rgba(0,0,0,0.2);}
+.slider::-moz-range-thumb{width:20px;height:20px;background:var(--green);border-radius:50%;cursor:pointer;border:3px solid var(--white);box-shadow:0 2px 6px rgba(0,0,0,0.2);}
+.slider-val{font-size:1.5rem;font-weight:800;color:var(--green);min-width:46px;text-align:right;}
+
+/* SECTION HEADERS */
+.sec-eyebrow{font-size:0.62rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:6px;}
+.sec-title{font-size:1.2rem;font-weight:800;color:var(--green);margin-bottom:4px;}
+.sec-desc{font-size:0.82rem;color:var(--text-muted);line-height:1.6;margin-bottom:20px;}
+
+/* QUESTIONS */
+.q-card{background:var(--white);border:1.5px solid var(--border);border-radius:12px;padding:22px 26px;margin-bottom:12px;box-shadow:var(--shadow);transition:border-color 0.2s;}
+.q-card.answered{border-left:3px solid var(--green-muted);}
+.q-num{font-size:0.62rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gold);margin-bottom:6px;}
+.q-text{font-size:0.9rem;font-weight:500;color:var(--text);line-height:1.6;margin-bottom:14px;}
+.q-scale{display:flex;gap:6px;}
+.q-btn{flex:1;padding:10px 6px;border:2px solid var(--border);border-radius:8px;background:var(--white);font-family:'Inter',sans-serif;font-size:0.82rem;font-weight:600;color:var(--text-muted);cursor:pointer;transition:all 0.12s;text-align:center;}
+.q-btn:hover{border-color:var(--green-muted);color:var(--green);background:rgba(27,67,50,0.03);}
+.q-btn.sel{border-color:var(--green);background:var(--green);color:var(--white);}
+.q-anchors{display:flex;justify-content:space-between;margin-top:5px;padding:0 2px;}
+.q-anchor{font-size:0.62rem;color:var(--text-muted);font-weight:500;}
+
+/* BUTTONS */
+.btn{padding:12px 24px;font-family:'Inter',sans-serif;font-size:0.84rem;font-weight:700;border:none;border-radius:8px;cursor:pointer;transition:all 0.15s;display:inline-flex;align-items:center;gap:8px;}
+.btn-primary{background:var(--green);color:var(--cream-light);}
+.btn-primary:hover{background:var(--green-mid);}
+.btn-primary:disabled{opacity:0.35;cursor:not-allowed;}
+.btn-gold{background:var(--gold);color:var(--white);}
+.btn-gold:hover{background:var(--gold-light);}
+.btn-outline{background:transparent;color:var(--green);border:2px solid var(--green);}
+.btn-outline:hover{background:rgba(27,67,50,0.05);}
+.btn-ghost{background:var(--cream-light);border:1px solid var(--border);color:var(--text);}
+.btn-ghost:hover{background:var(--cream);}
+.btn-block{width:100%;justify-content:center;}
+.nav-btns{display:flex;justify-content:space-between;margin-top:28px;gap:12px;}
+
+/* CALCULATING */
+.calc-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:var(--cream-pale);z-index:100;align-items:center;justify-content:center;flex-direction:column;}
+.calc-overlay.show{display:flex;}
+.calc-spinner{width:48px;height:48px;border:4px solid var(--cream);border-top-color:var(--green);border-radius:50%;animation:spin 0.8s linear infinite;margin-bottom:20px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.calc-text{font-size:0.9rem;font-weight:600;color:var(--green);}
+.calc-sub{font-size:0.78rem;color:var(--text-muted);margin-top:6px;}
+
+/* RESULTS HERO */
+.res-hero{background:var(--green);border-radius:14px;padding:36px 32px;text-align:center;margin-bottom:20px;position:relative;overflow:hidden;}
+.res-hero::before{content:'';position:absolute;top:-50px;right:-50px;width:180px;height:180px;background:rgba(184,134,11,0.08);border-radius:50%;}
+.res-eyebrow{font-size:0.62rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold-light);margin-bottom:10px;position:relative;}
+.res-score{font-size:4rem;font-weight:800;color:var(--white);line-height:1;margin-bottom:4px;position:relative;}
+.res-score span{font-size:1.2rem;color:var(--cream);font-weight:400;}
+.res-label{font-size:1.1rem;font-weight:700;color:var(--cream-light);margin-bottom:6px;position:relative;}
+.res-desc{font-size:0.82rem;color:var(--cream);line-height:1.6;max-width:420px;margin:0 auto;position:relative;}
+
+/* SHARE (prominent) */
+.share-strip{background:var(--white);border:1.5px solid var(--border);border-radius:12px;padding:18px 24px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:14px;}
+.share-text{font-size:0.84rem;font-weight:600;color:var(--green);}
+.share-sub{font-size:0.72rem;color:var(--text-muted);margin-top:2px;}
+
+/* COST CARD */
+.cost-card{background:var(--white);border:2px solid var(--gold);border-radius:12px;padding:26px 28px;margin-bottom:20px;text-align:center;}
+.cost-eyebrow{font-size:0.62rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;}
+.cost-range{font-size:2rem;font-weight:800;color:var(--red);margin-bottom:6px;}
+.cost-evidence{font-size:0.78rem;color:var(--text-muted);line-height:1.6;font-style:italic;margin-bottom:10px;padding:0 12px;}
+.cost-explain{font-size:0.78rem;color:var(--text-muted);line-height:1.6;}
+.method-toggle{background:none;border:none;color:var(--green-muted);font-size:0.7rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;text-decoration:underline;margin-top:8px;}
+.method-box{display:none;margin-top:12px;text-align:left;background:var(--cream-pale);border-radius:8px;padding:16px;font-size:0.72rem;color:var(--text-muted);line-height:1.7;}
+
+/* INSIGHT */
+.insight-card{background:var(--cream-pale);border-left:4px solid var(--gold);border-radius:0 10px 10px 0;padding:20px 24px;margin-bottom:20px;}
+.insight-lbl{font-size:0.62rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--gold);margin-bottom:6px;}
+.insight-text{font-size:0.88rem;color:var(--text);line-height:1.7;}
+
+/* TEAM IMPACT */
+.team-impact{background:var(--white);border:1.5px solid var(--border);border-radius:12px;padding:24px 26px;margin-bottom:20px;}
+.team-impact-title{font-size:0.84rem;font-weight:700;color:var(--green);margin-bottom:10px;}
+.team-impact-item{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;font-size:0.82rem;color:var(--text-muted);line-height:1.6;}
+.team-impact-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:6px;}
+
+/* DIMENSION BARS */
+.dim-section{margin-bottom:20px;}
+.dim-card{background:var(--white);border:1.5px solid var(--border);border-radius:10px;padding:18px 22px;margin-bottom:10px;}
+.dim-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.dim-name{font-size:0.84rem;font-weight:700;color:var(--green);}
+.dim-score{font-size:1.1rem;font-weight:800;color:var(--green);}
+.dim-bar{height:8px;background:var(--cream-light);border-radius:4px;overflow:hidden;margin-bottom:8px;}
+.dim-fill{height:100%;border-radius:4px;transition:width 1s ease;}
+.dim-insight{font-size:0.76rem;color:var(--text-muted);line-height:1.5;font-style:italic;}
+
+/* GAUGE */
+.gauge-wrap{position:relative;width:220px;height:130px;margin:0 auto 16px;}
+
+/* CTA */
+.cta-section{background:var(--white);border:1.5px solid var(--border);border-radius:12px;padding:28px;margin-bottom:20px;}
+.cta-title{font-size:1rem;font-weight:700;color:var(--green);text-align:center;margin-bottom:4px;}
+.cta-sub{font-size:0.78rem;color:var(--text-muted);text-align:center;margin-bottom:18px;}
+.cta-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.cta-card{border:1.5px solid var(--border);border-radius:10px;padding:20px;text-align:center;transition:all 0.2s;cursor:pointer;}
+.cta-card:hover{border-color:var(--green-muted);box-shadow:var(--shadow);}
+.cta-icon{width:40px;height:40px;background:var(--cream-pale);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;}
+.cta-icon svg{width:18px;height:18px;}
+.cta-card-title{font-size:0.84rem;font-weight:700;color:var(--green);margin-bottom:4px;}
+.cta-card-desc{font-size:0.72rem;color:var(--text-muted);line-height:1.5;}
+
+/* VALIDITY */
+.validity{background:var(--cream-pale);border-radius:10px;padding:20px 24px;margin-bottom:20px;text-align:center;}
+.validity-q{font-size:0.84rem;color:var(--text);margin-bottom:12px;font-weight:500;}
+.validity-btns{display:flex;gap:8px;justify-content:center;}
+.v-btn{width:40px;height:40px;border:2px solid var(--border);border-radius:8px;background:var(--white);font-family:'Inter',sans-serif;font-size:0.84rem;font-weight:700;color:var(--text-muted);cursor:pointer;transition:all 0.12s;}
+.v-btn:hover{border-color:var(--green-muted);color:var(--green);}
+.v-btn.sel{border-color:var(--green);background:var(--green);color:var(--white);}
+.v-labels{display:flex;justify-content:space-between;max-width:240px;margin:6px auto 0;}
+.v-label{font-size:0.6rem;color:var(--text-muted);}
+
+/* EMAIL MODAL */
+.modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(27,67,50,0.6);z-index:200;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.show{display:flex;}
+.modal{background:var(--white);border-radius:14px;padding:36px;max-width:420px;width:100%;box-shadow:var(--shadow-lg);}
+.modal-title{font-size:1.1rem;font-weight:800;color:var(--green);margin-bottom:6px;}
+.modal-desc{font-size:0.82rem;color:var(--text-muted);line-height:1.6;margin-bottom:20px;}
+.modal-input{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:8px;font-family:'Inter',sans-serif;font-size:0.88rem;color:var(--text);background:var(--cream-pale);outline:none;margin-bottom:12px;transition:border-color 0.15s;}
+.modal-input:focus{border-color:var(--green-muted);background:var(--white);}
+.modal-skip{background:none;border:none;color:var(--text-muted);font-family:'Inter',sans-serif;font-size:0.78rem;cursor:pointer;padding:8px 0;margin-top:6px;}
+.modal-skip:hover{color:var(--text);}
+
+/* DISCLAIMER */
+.disclaimer{font-size:0.68rem;color:var(--text-muted);text-align:center;line-height:1.5;margin-bottom:16px;font-style:italic;}
+
+/* FOOTER */
+.footer{text-align:center;padding:24px;color:var(--text-muted);font-size:0.68rem;letter-spacing:0.04em;border-top:1px solid var(--border);margin-top:16px;}
+.footer a{color:var(--green-muted);text-decoration:none;}
+.footer a:hover{text-decoration:underline;}
+
+@media(max-width:640px){
+  .header{padding:12px 16px;}
+  .main{padding:20px 14px 60px;}
+  .intro-card{padding:28px 20px;}
+  .intro-title{font-size:1.3rem;}
+  .intro-stats{grid-template-columns:1fr;}
+  .q-scale{gap:4px;}
+  .q-btn{padding:8px 4px;font-size:0.75rem;}
+  .res-score{font-size:3rem;}
+  .cost-range{font-size:1.6rem;}
+  .cta-grid{grid-template-columns:1fr;}
+  .nav-btns{flex-direction:column;}
+  .nav-btns .btn{width:100%;justify-content:center;}
+  .share-strip{flex-direction:column;text-align:center;}
+  .progress-wrap{padding:0 14px;}
+  .step-lbl{font-size:0.6rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="hdr-left">
+    <img class="hdr-logo" src="https://scalingminds.com/scaling_minds_logo.png" alt="Scaling Minds" onerror="this.style.display='none'">
+    <div class="hdr-divider"></div>
+    <div class="hdr-title">Leadership Bottleneck Calculator</div>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress-wrap">
+  <div class="progress-steps">
+    <div class="step-tab active" id="step1"><div class="step-num">1</div><div class="step-lbl">Your Business</div></div>
+    <div class="step-tab" id="step2"><div class="step-num">2</div><div class="step-lbl">Decisions</div></div>
+    <div class="step-tab" id="step3"><div class="step-num">3</div><div class="step-lbl">Delegation</div></div>
+    <div class="step-tab" id="step4"><div class="step-num">4</div><div class="step-lbl">Impact</div></div>
+    <div class="step-tab" id="step5"><div class="step-num">5</div><div class="step-lbl">Results</div></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- INTRO -->
+  <div class="section active" id="sec-intro">
+    <div class="intro-card">
+      <div class="intro-icon"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+      <h1 class="intro-title">How Much Is Your Bottleneck Costing You?</h1>
+      <p class="intro-sub">Most leaders don't realize they ARE the bottleneck — until someone shows them the math. This 3-minute self-evaluation estimates the real impact of every decision, hire, and initiative that's waiting on you.</p>
+      <div class="intro-stats">
+        <div class="intro-stat"><div class="intro-stat-num">80%</div><div class="intro-stat-lbl">of leadership teams underperform — Bain & Co.</div></div>
+        <div class="intro-stat"><div class="intro-stat-num">3 min</div><div class="intro-stat-lbl">to complete the self-evaluation</div></div>
+        <div class="intro-stat"><div class="intro-stat-num">$$$</div><div class="intro-stat-lbl">your estimated annual impact</div></div>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="goContext()">Calculate My Bottleneck Cost <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+
+  <!-- CONTEXT -->
+  <div class="section" id="sec-context">
+    <div class="sec-eyebrow">Step 1 of 4</div>
+    <div class="sec-title">Tell us about your business</div>
+    <div class="sec-desc">This helps us estimate the real dollar impact of your bottleneck.</div>
+    <div class="card">
+      <div class="field-group">
+        <label class="field-label">How many people are on your direct leadership team?</label>
+        <div class="slider-wrap">
+          <input type="range" class="slider" id="teamSize" min="2" max="25" value="6" oninput="document.getElementById('teamVal').textContent=this.value">
+          <div class="slider-val" id="teamVal">6</div>
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Total employees in your organization</label>
+        <select class="field-select" id="orgSize" onchange="checkContext()">
+          <option value="">Select a range</option>
+          <option value="10-25">10 – 25</option>
+          <option value="25-50">25 – 50</option>
+          <option value="50-150">50 – 150</option>
+          <option value="150-500">150 – 500</option>
+          <option value="500-1000">500 – 1,000</option>
+          <option value="1000+">1,000+</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Annual revenue range</label>
+        <select class="field-select" id="revRange" onchange="checkContext()">
+          <option value="">Select a range</option>
+          <option value="1m">Under $1M</option>
+          <option value="1-5m">$1M – $5M</option>
+          <option value="5-10m">$5M – $10M</option>
+          <option value="10-25m">$10M – $25M</option>
+          <option value="25-50m">$25M – $50M</option>
+          <option value="50-100m">$50M – $100M</option>
+          <option value="100-250m">$100M – $250M</option>
+          <option value="250-500m">$250M – $500M</option>
+          <option value="500m-1b">$500M – $1B</option>
+          <option value="1b+">$1B+</option>
+        </select>
+      </div>
+    </div>
+    <div class="nav-btns">
+      <button class="btn btn-ghost" onclick="goIntro()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Back</button>
+      <button class="btn btn-primary" id="btnToQ1" onclick="goQ(0)" disabled>Continue <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+
+  <!-- QUESTION SECTIONS (3 pages, 5 each) -->
+  <div class="section" id="sec-q0">
+    <div class="sec-eyebrow">Step 2 of 4 — Decision Concentration</div>
+    <div class="sec-title">How decisions flow in your organization</div>
+    <div class="sec-desc">These questions explore whether decisions get stuck waiting on you.</div>
+    <div id="qContainer0"></div>
+    <div class="nav-btns">
+      <button class="btn btn-ghost" onclick="goContext()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Back</button>
+      <button class="btn btn-primary" id="btnQ0" onclick="goQ(1)" disabled>Continue <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+
+  <div class="section" id="sec-q1">
+    <div class="sec-eyebrow">Step 3 of 4 — Delegation Reality</div>
+    <div class="sec-title">How work gets distributed</div>
+    <div class="sec-desc">These questions explore whether you're holding work your team could own.</div>
+    <div id="qContainer1"></div>
+    <div class="nav-btns">
+      <button class="btn btn-ghost" onclick="goQ(0)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Back</button>
+      <button class="btn btn-primary" id="btnQ1" onclick="goQ(2)" disabled>Continue <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+
+  <div class="section" id="sec-q2">
+    <div class="sec-eyebrow">Step 4 of 4 — Organizational Impact</div>
+    <div class="sec-title">How your bottleneck affects the business</div>
+    <div class="sec-desc">These questions explore the downstream consequences on your team and strategy.</div>
+    <div id="qContainer2"></div>
+    <div class="nav-btns">
+      <button class="btn btn-ghost" onclick="goQ(1)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Back</button>
+      <button class="btn btn-primary" id="btnQ2" onclick="showCalc()" disabled>See My Results <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="section" id="sec-results">
+    <div id="resultsContainer"></div>
+  </div>
+
+</div>
+
+<!-- CALCULATING OVERLAY -->
+<div class="calc-overlay" id="calcOverlay">
+  <div class="calc-spinner"></div>
+  <div class="calc-text">Calculating your results...</div>
+  <div class="calc-sub">Analyzing 15 data points across 3 dimensions</div>
+</div>
+
+<!-- EMAIL MODAL -->
+<div class="modal-overlay" id="emailModal">
+  <div class="modal" id="modalContent">
+    <div class="modal-title">Get Your Full Report</div>
+    <div class="modal-desc">We'll send a detailed PDF with your scores, impact breakdown, and specific next steps tailored to your situation.</div>
+    <input type="text" class="modal-input" id="mName" placeholder="Your name">
+    <input type="email" class="modal-input" id="mEmail" placeholder="Your email">
+    <button class="btn btn-primary btn-block" onclick="submitEmail()">Send My Report</button>
+    <div style="text-align:center"><button class="modal-skip" onclick="closeModal()">Skip for now</button></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">© 2026 <a href="https://scalingminds.com" target="_blank">Scaling Minds</a> · Built for leaders who are ready to lead differently</div>
+
+<script>
+// ═══════════════════════════════════════
+// LEADERSHIP BOTTLENECK CALCULATOR
+// Scaling Minds — Andy Hite
+// ═══════════════════════════════════════
+
+var QUESTIONS = [
+  // DIM 0: Decision Concentration
+  {dim:0,text:'When a key decision needs to be made, how often does it wait on you?',low:'Rarely',high:'Almost always'},
+  {dim:0,text:'If you were unreachable for a full week, how many important decisions would stall?',low:'Very few',high:'Nearly all'},
+  {dim:0,text:'How often do team members come to you for approval on things they could decide themselves?',low:'Rarely',high:'Constantly'},
+  {dim:0,text:'When you\'re in back-to-back meetings, how much does the pace of the business slow down?',low:'Not at all',high:'Significantly'},
+  {dim:0,text:'How often do you find yourself re-making decisions that others already made?',low:'Never',high:'Frequently'},
+  // DIM 1: Delegation Reality (item 0 is reverse scored)
+  {dim:1,text:'My direct reports regularly make significant decisions without checking with me first.',low:'Strongly disagree',high:'Strongly agree',reverse:true},
+  {dim:1,text:'When I delegate something important, how often do I end up redoing it or hovering over the process?',low:'Rarely',high:'Almost always'},
+  {dim:1,text:'How much of your week is spent on work that someone else on your team could do — if you let them?',low:'Very little',high:'Most of it'},
+  {dim:1,text:'When something goes wrong, how often is the first instinct to pull it back to your desk?',low:'Rarely',high:'Almost always'},
+  {dim:1,text:'If you were honest, how comfortable are you truly letting go of outcomes — not just tasks?',low:'Very comfortable',high:'Very uncomfortable'},
+  // DIM 2: Organizational Impact
+  {dim:2,text:'How often do strategic projects get delayed because you\'re pulled into day-to-day fires?',low:'Rarely',high:'Constantly'},
+  {dim:2,text:'How many of your highest-potential people have left — or checked out — because growth was capped by access to you?',low:'None that I know of',high:'Several'},
+  {dim:2,text:'When you look at your calendar, how much of it is reactive versus strategic?',low:'Mostly strategic',high:'Mostly reactive'},
+  {dim:2,text:'How often does your team hesitate to take initiative without your input?',low:'Rarely',high:'Frequently'},
+  {dim:2,text:'If someone observed your leadership team for a week, would they say the business runs through you or around you?',low:'Around me',high:'Through me'}
+];
+
+var DIM_NAMES = ['Decision Concentration','Delegation Reality','Organizational Impact'];
+var DIM_COLORS = ['#2D6A4F','#B8860B','#40916C'];
+var answers = {};
+
+// RENDER QUESTIONS INTO 3 PAGES
+function renderQuestions(){
+  for(var p=0;p<3;p++){
+    var c=document.getElementById('qContainer'+p);
+    var h='';
+    var start=p*5;
+    for(var i=start;i<start+5;i++){
+      var q=QUESTIONS[i];
+      h+='<div class="q-card" id="qc'+i+'">';
+      h+='<div class="q-num">Question '+(i-start+1)+' of 5</div>';
+      h+='<div class="q-text">'+q.text+'</div>';
+      h+='<div class="q-scale">';
+      for(var v=1;v<=5;v++) h+='<button class="q-btn" data-q="'+i+'" data-v="'+v+'" onclick="pick('+i+','+v+')">'+v+'</button>';
+      h+='</div>';
+      h+='<div class="q-anchors"><span class="q-anchor">'+q.low+'</span><span class="q-anchor">'+q.high+'</span></div>';
+      h+='</div>';
+    }
+    c.innerHTML=h;
+  }
+}
+
+function pick(qi,val){
+  answers[qi]=val;
+  document.querySelectorAll('[data-q="'+qi+'"]').forEach(function(b){b.classList.toggle('sel',parseInt(b.getAttribute('data-v'))===val);});
+  document.getElementById('qc'+qi).classList.add('answered');
+  checkPageDone();
+}
+
+function checkPageDone(){
+  for(var p=0;p<3;p++){
+    var start=p*5,done=true;
+    for(var i=start;i<start+5;i++) if(!answers[i]) done=false;
+    document.getElementById('btnQ'+p).disabled=!done;
+  }
+}
+
+// NAVIGATION
+function show(id){
+  document.querySelectorAll('.section').forEach(function(s){s.classList.remove('active');});
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function setSteps(active,done){
+  for(var i=1;i<=5;i++){
+    var el=document.getElementById('step'+i);
+    el.classList.remove('active','done');
+    if(done.indexOf(i)>=0) el.classList.add('done');
+    if(i===active) el.classList.add('active');
+  }
+}
+
+function goIntro(){show('sec-intro');setSteps(1,[]);}
+function goContext(){show('sec-context');setSteps(1,[]);}
+function goQ(page){
+  show('sec-q'+page);
+  var done=[];for(var i=1;i<=page+1;i++) done.push(i);
+  setSteps(page+2,done);
+}
+function checkContext(){
+  var ok=document.getElementById('orgSize').value && document.getElementById('revRange').value;
+  document.getElementById('btnToQ1').disabled=!ok;
+}
+
+function showCalc(){
+  document.getElementById('calcOverlay').classList.add('show');
+  setTimeout(function(){
+    document.getElementById('calcOverlay').classList.remove('show');
+    calculateResults();
+  },2500);
+}
+
+// SCORING
+function calculateResults(){
+  var scores=[0,0,0];
+  QUESTIONS.forEach(function(q,i){
+    var raw=answers[i];
+    var val=q.reverse?(6-raw):raw;
+    scores[q.dim]+=val;
+  });
+  var total=scores[0]+scores[1]+scores[2];
+  var teamSize=parseInt(document.getElementById('teamSize').value);
+  var orgSize=document.getElementById('orgSize').value;
+  var revRange=document.getElementById('revRange').value;
+
+  var cat,catDesc;
+  if(total<=30){cat='Distributed Leader';catDesc='Your team operates with real autonomy. Decisions flow without funneling through you. This is rare — and powerful.';}
+  else if(total<=45){cat='Emerging Bottleneck';catDesc='The cracks are forming. Some decisions still flow too easily to your desk. Left unchecked, this pattern will calcify.';}
+  else if(total<=60){cat='Significant Bottleneck';catDesc='Your team is talented but tethered. Every week with you at the center costs real money and momentum.';}
+  else{cat='Critical Bottleneck';catDesc='The business runs through you — every decision, every approval, every initiative. This is unsustainable and expensive.';}
+
+  var costRange=estimateCost(total,teamSize,orgSize,revRange);
+  var maxDim=0;
+  if(scores[1]>scores[maxDim]) maxDim=1;
+  if(scores[2]>scores[maxDim]) maxDim=2;
+
+  var keyInsights=[
+    'Your biggest exposure is <strong>decision concentration</strong>. Too many calls — big and small — are waiting on you. Every day a decision sits on your desk, it costs momentum, morale, and money.',
+    'Your biggest exposure is in <strong>delegation</strong>. You\'re holding work your team could own — not because they can\'t do it, but because the trust and structure to let go aren\'t there yet.',
+    'Your biggest exposure is <strong>organizational impact</strong>. Strategic work is getting crushed by reactive work. Your best people may be waiting for permission they shouldn\'t need.'
+  ];
+
+  renderResults(total,cat,catDesc,scores,costRange,keyInsights[maxDim]);
+  show('sec-results');
+  setSteps(5,[1,2,3,4]);
+}
+
+function estimateCost(total,teamSize,orgSize,revRange){
+  var revMid={'1m':750000,'1-5m':3000000,'5-10m':7500000,'10-25m':17500000,'25-50m':37500000,'50-100m':75000000,'100-250m':175000000,'250-500m':375000000,'500m-1b':750000000,'1b+':1250000000};
+  var orgMultiplier={'10-25':0.6,'25-50':0.8,'50-150':1.0,'150-500':1.3,'500-1000':1.6,'1000+':2.0};
+  var rv=revMid[revRange]||3000000;
+  var om=orgMultiplier[orgSize]||1.0;
+  var sf=Math.max(0,(total-15)/60);
+  var lowPct=0.01+(sf*0.02);
+  var highPct=0.03+(sf*0.05);
+  var low=Math.round(rv*lowPct*om/1000)*1000;
+  var high=Math.round(rv*highPct*om/1000)*1000;
+  if(low<10000&&total>30) low=10000;
+  if(high>rv*0.10) high=Math.round(rv*0.10/1000)*1000;
+  if(high<low*1.5) high=Math.round(low*2.5/1000)*1000;
+  if(total<=30){low=0;high=0;}
+  return{low:low,high:high};
+}
+
+function fmt(n){
+  if(n>=1000000) return '$'+(n/1000000).toFixed(1)+'M';
+  if(n>=1000) return '$'+(n/1000).toFixed(0)+'K';
+  return '$'+n;
+}
+
+// RENDER RESULTS
+function renderResults(total,cat,catDesc,scores,cost,keyInsight){
+  var c=document.getElementById('resultsContainer');
+  var h='';
+
+  // Hero
+  h+='<div class="res-hero">';
+  h+='<div class="res-eyebrow">Your Bottleneck Score</div>';
+  h+='<div class="res-score">'+total+'<span> / 75</span></div>';
+  h+='<div class="res-label">'+cat+'</div>';
+  h+='<div class="res-desc">'+catDesc+'</div>';
+  h+='</div>';
+
+  // Share strip (prominent — Lisa's note)
+  h+='<div class="share-strip">';
+  h+='<div><div class="share-text">Know a leader who should see their number?</div><div class="share-sub">Share this calculator with someone who might need it.</div></div>';
+  h+='<button class="btn btn-outline" onclick="shareIt()" style="flex-shrink:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg> Share</button>';
+  h+='</div>';
+
+  // Cost card with research backing
+  if(cost.low>0){
+    h+='<div class="cost-card">';
+    h+='<div class="cost-eyebrow">Potential Annual Impact of Your Bottleneck</div>';
+    h+='<div class="cost-range">'+fmt(cost.low)+' – '+fmt(cost.high)+'</div>';
+    h+='<div class="cost-evidence">"Knowledge workers lose 30-40% of productive time waiting on decisions." — McKinsey<br>"Disengaged teams cost 18% of salary in lost productivity." — Gallup</div>';
+    h+='<div class="cost-explain">Based on industry benchmarks for organizations of your size — including decision delay costs, underutilized talent, and stalled strategic initiatives.</div>';
+    h+='<button class="method-toggle" onclick="toggleMethod()">How we calculate this →</button>';
+    h+='<div class="method-box" id="methodBox">';
+    h+='<strong style="text-transform:uppercase;letter-spacing:0.05em;font-size:0.65rem">Methodology</strong><br>';
+    h+='This estimate draws on three evidence-backed cost drivers:<br>';
+    h+='<br>• <strong>Decision delay:</strong> McKinsey research shows inefficient decision-making costs a typical Fortune 500 company $250M/year in managers\' time. Top-quartile decision velocity correlates with 5-6% revenue growth advantage.';
+    h+='<br>• <strong>Talent underutilization:</strong> Gallup\'s 300K+ sample finds 70% of team engagement variance is attributable to manager behavior. Disengaged teams lose 18% productivity and show 37% higher absenteeism.';
+    h+='<br>• <strong>Strategic opportunity cost:</strong> CEB/Gartner estimates decision centralization costs mid-market firms 20-40% in strategic agility.';
+    h+='<br><br>Your range reflects 1-8% of estimated revenue based on bottleneck severity, adjusted for organization size. This is a directional estimate based on organizational research benchmarks, not a financial audit.</div>';
+    h+='</div>';
+  }
+
+  // Key insight
+  h+='<div class="insight-card">';
+  h+='<div class="insight-lbl">Your Key Insight</div>';
+  h+='<div class="insight-text">'+keyInsight+'</div>';
+  h+='</div>';
+
+  // Team impact (Lisa's recommendation)
+  if(total>30){
+    h+='<div class="team-impact">';
+    h+='<div class="team-impact-title">What This Means for Your Team</div>';
+    h+='<div class="team-impact-item"><div class="team-impact-dot"></div><div><strong>They wait.</strong> Decisions, approvals, and direction stall until you\'re available — even when they know the answer.</div></div>';
+    h+='<div class="team-impact-item"><div class="team-impact-dot"></div><div><strong>They play it safe.</strong> Without clear authority, talented people default to checking in rather than stepping up.</div></div>';
+    h+='<div class="team-impact-item"><div class="team-impact-dot"></div><div><strong>They stop owning outcomes.</strong> When the leader always has the final say, the team learns that ownership doesn\'t actually belong to them.</div></div>';
+    h+='</div>';
+  }
+
+  // Dimension bars (replacing radar)
+  h+='<div class="dim-section">';
+  h+='<div class="sec-eyebrow">Dimension Breakdown</div>';
+  var dimInsights=[
+    {low:'Decisions flow well without you. Your team knows their lane.',mid:'Some decisions are getting stuck. Worth examining which ones — and why.',high:'You\'re the decision bottleneck. Your team is waiting, and it\'s costing you.'},
+    {low:'You delegate effectively and trust the outcomes.',mid:'You delegate tasks but hold onto outcomes. There\'s a difference — and a cost.',high:'You\'re doing work your team should own. The question isn\'t capability — it\'s trust.'},
+    {low:'Your organization operates with strategic clarity.',mid:'Strategic work is competing with reactive work. The fires are winning more than they should.',high:'Your team\'s potential is being constrained by access to you. This has a talent cost too.'}
+  ];
+  for(var d=0;d<3;d++){
+    var s=scores[d],pct=Math.round((s/25)*100);
+    var ins=s<=10?dimInsights[d].low:(s<=18?dimInsights[d].mid:dimInsights[d].high);
+    h+='<div class="dim-card">';
+    h+='<div class="dim-header"><div class="dim-name">'+DIM_NAMES[d]+'</div><div class="dim-score">'+s+'/25</div></div>';
+    h+='<div class="dim-bar"><div class="dim-fill" style="width:'+pct+'%;background:'+DIM_COLORS[d]+'"></div></div>';
+    h+='<div class="dim-insight">'+ins+'</div>';
+    h+='</div>';
+  }
+  h+='</div>';
+
+  // Validity
+  h+='<div class="validity">';
+  h+='<div class="validity-q">How accurate does this feel?</div>';
+  h+='<div class="validity-btns">';
+  for(var v=1;v<=5;v++) h+='<button class="v-btn" onclick="pickV(this)">'+v+'</button>';
+  h+='</div>';
+  h+='<div class="v-labels"><span class="v-label">Not at all</span><span class="v-label">Spot on</span></div>';
+  h+='</div>';
+
+  // Disclaimer (Jin's recommendation)
+  h+='<div class="disclaimer">This self-evaluation is based on organizational research benchmarks, not a clinical instrument. Results are directional and intended to prompt reflection, not serve as a financial audit.</div>';
+
+  // CTAs
+  h+='<div class="cta-section">';
+  h+='<div class="cta-title">What Now?</div>';
+  h+='<div class="cta-sub">Two ways to take this further.</div>';
+  h+='<div class="cta-grid">';
+  h+='<div class="cta-card" onclick="showEmailModal()"><div class="cta-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#1B4332" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div><div class="cta-card-title">Download Full Report</div><div class="cta-card-desc">Detailed PDF with your scores, impact breakdown, and personalized next steps.</div></div>';
+  h+='<div class="cta-card" onclick="window.open(\'https://calendly.com/andyhite/discovery\',\'_blank\')"><div class="cta-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#1B4332" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></div><div class="cta-card-title">Talk to Andy</div><div class="cta-card-desc">A 30-minute conversation about what\'s possible when you\'re not the bottleneck.</div></div>';
+  h+='</div></div>';
+
+  // Retake
+  h+='<div style="text-align:center;margin-top:12px"><button class="modal-skip" onclick="retake()">Retake self-evaluation</button></div>';
+
+  c.innerHTML=h;
+}
+
+// INTERACTIONS
+function pickV(btn){document.querySelectorAll('.v-btn').forEach(function(b){b.classList.remove('sel');});btn.classList.add('sel');}
+function toggleMethod(){var el=document.getElementById('methodBox');el.style.display=el.style.display==='none'?'block':'none';}
+function showEmailModal(){document.getElementById('emailModal').classList.add('show');}
+function closeModal(){document.getElementById('emailModal').classList.remove('show');}
+function submitEmail(){
+  var email=document.getElementById('mEmail').value;
+  if(!email){document.getElementById('mEmail').style.borderColor='#c0392b';return;}
+  document.getElementById('modalContent').innerHTML='<div style="text-align:center;padding:16px 0"><div style="width:52px;height:52px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><polyline points="20,6 9,17 4,12"/></svg></div><div style="font-size:1.1rem;font-weight:800;color:var(--green);margin-bottom:6px">Check Your Inbox</div><div style="font-size:0.82rem;color:var(--text-muted);line-height:1.6">Your personalized report is on its way to<br><strong>'+email+'</strong></div><button class="btn btn-ghost" onclick="closeModal()" style="margin-top:16px">Close</button></div>';
+}
+function shareIt(){
+  var u=window.location.href;
+  if(navigator.share) navigator.share({title:'Leadership Bottleneck Calculator — Scaling Minds',text:'I just calculated the impact of my leadership bottleneck. See what yours is costing you.',url:u});
+  else if(navigator.clipboard){navigator.clipboard.writeText(u);alert('Link copied!');}
+}
+function retake(){
+  answers={};
+  document.querySelectorAll('.q-btn').forEach(function(b){b.classList.remove('sel');});
+  document.querySelectorAll('.q-card').forEach(function(c){c.classList.remove('answered');});
+  for(var p=0;p<3;p++) document.getElementById('btnQ'+p).disabled=true;
+  goIntro();
+}
+
+// INIT
+renderQuestions();
+</script>
+</body>
+</html>
